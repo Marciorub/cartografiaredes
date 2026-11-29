@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
+.pytest_cache/
+.coverage
+htmlcov/
+.DS_Store
+Thumbs.db
+referências_privadas/
+referencias_privadas/
+# Skills locais de operação/deploy do agente (podem conter caminhos/chaves locais)
+.agents/

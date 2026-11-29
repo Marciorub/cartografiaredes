@@ -1,0 +1,14 @@
+.git
+.gitignore
+.venv
+venv
+.env
+data
+__pycache__
+*.pyc
+.pytest_cache
+tests
+archive
+cartografia_reconectiva_prototipo_corrigido.html
+referências_privadas
+referencias_privadas

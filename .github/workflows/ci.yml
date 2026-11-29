@@ -1,0 +1,37 @@
+# Pipeline de Integração Contínua (CI) — Cartografia Reconectiva
+# Executa automaticamente a verificação de estilo (Ruff) e os testes (Pytest)
+# em todo push para a branch `main` e em todos os Pull Requests.
+name: CI — Qualidade e Testes
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  lint-and-test:
+    name: Ruff + Pytest (Python 3.12)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependências da aplicação e de desenvolvimento
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio ruff
+
+      - name: Verificar qualidade e formatação com Ruff
+        run: ruff check .
+
+      - name: Executar suíte de testes automatizados com Pytest
+        run: pytest -v

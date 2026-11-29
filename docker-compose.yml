@@ -1,0 +1,39 @@
+services:
+  cartografia:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cartografia-reconectiva
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      DATABASE_URL: ${DATABASE_URL:-sqlite+aiosqlite:////data/cartografia.db}
+      REDIS_URL: ${REDIS_URL:-redis://automations-redis:6379/2}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    volumes:
+      # No marcioserver, ajuste DATA_DIR no .env para /mnt/storage/cartografia
+      - ${DATA_DIR:-/mnt/storage/cartografia}:/data
+    ports:
+      # Exposto apenas em localhost; publicação externa via Cloudflare Tunnel (cloudflared)
+      - "127.0.0.1:${APP_PORT:-8040}:8000"
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    # Para conectar na rede compartilhada do automations-redis / evolution-api / automations-postgres,
+    # descomente o bloco networks abaixo com o nome exato da rede Docker do marcioserver.
+    # networks:
+    #   - automations_default
+
+# networks:
+#   automations_default:
+#     external: true
