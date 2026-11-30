@@ -1,0 +1,143 @@
+{#
+  Etapa 03 · Problematizações (`GET /projects/{id}/problems`).
+  Permite registrar questões vinculadas a evidências e responder com "Registrar nova leitura",
+  criando automaticamente um Snapshot e avançando a versão da cartografia quando marcado.
+#}
+{% extends "base.html" %}
+{% block title %}Problematizações · {{ active_project.title }}{% endblock %}
+{% block breadcrumb %}{{ active_project.title }} · Problematizações{% endblock %}
+
+{% block content %}
+{% include "partials/project_header.html" %}
+
+<div class="grid lg:grid-cols-3 gap-6 items-start">
+  <div class="lg:col-span-2">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Problematizações</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Cada intervenção pode deslocar a leitura da cartografia e abrir novas investigações.</p>
+      </div>
+      <button type="button" commandfor="dialog-problem" command="show-modal" data-dialog-open="dialog-problem" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
+        <i data-lucide="plus" class="w-4 h-4"></i> Nova problematização
+      </button>
+    </div>
+
+    {% if active_project.problems %}
+    <div class="relative border-l-2 border-emerald-200 dark:border-emerald-900/70 ml-2.5 pl-6 space-y-4">
+      {% for q in active_project.problems %}
+      {% set linked_ev = evidences_by_id.get(q.linked_evidence_id) if q.linked_evidence_id else none %}
+      {% set linked_cue = cues_by_id.get(linked_ev.cue_id) if linked_ev and linked_ev.cue_id else none %}
+      <div class="relative" x-data="{ replyOpen: false }">
+        <span class="absolute -left-[33px] top-4 w-3 h-3 rounded-full bg-brand-600 ring-4 ring-[#f5f7f7] dark:ring-slate-950"></span>
+        <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Versão {{ q.version }}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300' if q.response else 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300' }}">{{ q.status }}</span>
+            </div>
+            <form method="post" action="/projects/{{ active_project.id }}/problems/{{ q.id }}/delete" data-confirm="Remover esta problematização?">
+              <button type="submit" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-rose-600" aria-label="Excluir problematização">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </form>
+          </div>
+
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-3">{{ q.text }}</h3>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+            {{ q.created_at | fmt_date }}
+            {% if linked_cue %} · Ligada à pista <strong>{{ linked_cue.title }}</strong>{% elif linked_ev %} · Ligada à evidência em {{ linked_ev.location }}{% endif %}
+          </div>
+
+          {% if q.response %}
+          <div class="mt-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200/70 dark:border-emerald-900 p-3.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-brand-700 dark:text-emerald-400 mb-1">Registro da nova leitura</div>
+            <p class="text-xs text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed">{{ q.response }}</p>
+          </div>
+          {% else %}
+          <div class="mt-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/60 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2">
+            <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
+            Ainda não há uma nova análise vinculada a esta problematização.
+          </div>
+          {% endif %}
+
+          <div class="flex flex-wrap items-center gap-2 mt-4">
+            <button type="button" @click="replyOpen = !replyOpen" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-emerald-950/60 text-brand-700 dark:text-emerald-300 text-xs font-bold hover:bg-brand-100 transition">
+              <i data-lucide="pen-line" class="w-3.5 h-3.5"></i> {{ 'Atualizar registro' if q.response else 'Registrar nova leitura' }}
+            </button>
+            <a href="/projects/{{ active_project.id }}/live?from_problem={{ q.id }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5"></i> Registrar pista-viva
+            </a>
+          </div>
+
+          {# Formulário inline de nova leitura (preserva snapshot e incrementa versão) #}
+          <form x-show="replyOpen" x-cloak method="post" action="/projects/{{ active_project.id }}/problems/{{ q.id }}/reply" class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+            <textarea name="response" rows="3" required placeholder="Descreva a revisão das evidências, limites ou novos caminhos" class="carto-auto-grow w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs">{{ q.response }}</textarea>
+            <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+              <input type="checkbox" name="new_version" value="1" checked />
+              Salvar snapshot e registrar como versão {{ active_project.version + 1 }} da cartografia
+            </label>
+            <div class="flex justify-end gap-2">
+              <button type="button" @click="replyOpen = false" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">Cancelar</button>
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold">Salvar nova leitura</button>
+            </div>
+          </form>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-8 text-center">
+      <h3 class="text-sm font-bold text-slate-900 dark:text-white">A investigação também nasce das perguntas</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-1 mb-4">
+        Proponha uma questão sobre uma evidência, um limite da análise ou uma nova relação que merece ser examinada.
+      </p>
+      <button type="button" commandfor="dialog-problem" command="show-modal" data-dialog-open="dialog-problem" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">
+        <i data-lucide="plus" class="w-4 h-4"></i> Criar problematização
+      </button>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="space-y-5">
+    <div class="rounded-2xl bg-gradient-to-br from-[#102c31] to-[#183f3e] text-white p-5">
+      <div class="flex items-center gap-2 font-bold text-sm">
+        <i data-lucide="refresh-cw" class="w-4 h-4 text-[#a3eacb]"></i>
+        Não é apenas um chat
+      </div>
+      <p class="text-xs text-[#accac4] mt-2 leading-relaxed">
+        A problematização permanece ligada à versão da cartografia e às evidências que deram origem à pergunta. Cada nova leitura gera um snapshot sem apagar o percurso anterior.
+      </p>
+    </div>
+  </div>
+</div>
+
+{# Dialog nativo: Nova problematização #}
+<dialog id="dialog-problem" closedby="any" aria-labelledby="dialog-problem-title" class="carto-dialog">
+  <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+      <h2 id="dialog-problem-title" class="text-base font-bold">Nova problematização</h2>
+      <button type="button" commandfor="dialog-problem" command="close" data-dialog-close aria-label="Fechar janela"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <form method="post" action="/projects/{{ active_project.id }}/problems" class="p-6 space-y-4">
+      <div>
+        <label for="prob-text" class="block text-xs font-semibold mb-1">Que questão surge desta cartografia? *</label>
+        <textarea id="prob-text" name="text" rows="3" required placeholder="Questione evidências, relações, interpretações ou ausências" class="carto-auto-grow w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs"></textarea>
+      </div>
+      <div>
+        <label for="prob-ev" class="block text-xs font-semibold mb-1">Evidência de referência (opcional)</label>
+        <select id="prob-ev" name="linked_evidence_id" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs">
+          <option value="">Sem vínculo específico</option>
+          {% for ev in active_project.evidences %}
+          {% set c = cues_by_id.get(ev.cue_id) if ev.cue_id else none %}
+          <option value="{{ ev.id }}">{{ (c.title if c else 'Evidência') | short_text(45) }} · {{ ev.location | short_text(25) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" commandfor="dialog-problem" command="close" data-dialog-close class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">Registrar problematização</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+{% endblock %}

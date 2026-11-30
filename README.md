@@ -14,8 +14,8 @@ Este repositório parte do **protótipo original** concebido pelo grupo de pesqu
 
 ```mermaid
 flowchart LR
-    M1["Marco 1 (Atual)<br/>Protótipo Original v1 hospedado<br/>+ Documentação, ADRs e CI"]
-    M2["Marco 2 (Próximo)<br/>Desmembramento MVC fiel à v1<br/>+ SQLite WAL / Alembic + API REST"]
+    M1["Marco 1 (Concluído)<br/>Protótipo Original v1 hospedado<br/>+ Documentação, ADRs e CI"]
+    M2["Marco 2 (Atual · v1.1)<br/>Desmembramento MVC fiel à v1<br/>+ SQLite WAL / Alembic + API REST"]
     M3["Marco 3 (Evolução)<br/>Melhorias decididas pelo grupo<br/>(Autenticação, FTS5, Diário, Rizoma, IA)"]
     M1 --> M2 --> M3
 ```
@@ -41,16 +41,23 @@ Projetada para rodar com estabilidade em servidor Linux enxuto (`1.0` CPU / `512
 
 ```text
 .
-├── app/                         # Aplicação FastAPI (ponto de entrada atual em app/main.py)
+├── app/                         # Aplicação FastAPI MVC (comentada em pt-BR)
+│   ├── main.py                  # App Factory, lifespan, cabeçalhos de segurança e rotas
+│   ├── core/                    # Configurações (.env), SQLite WAL e templates Jinja2
+│   ├── models/                  # Model: 9 tabelas SQLAlchemy 2.0 (portável p/ PostgreSQL)
+│   ├── schemas/                 # Contratos Pydantic v2 para API REST (/api/v1)
+│   ├── repositories/            # Acesso puro ao banco (queries assíncronas isoladas)
+│   ├── services/                # Regras de negócio/método, snapshots, JSON v1 e Markdown
+│   ├── controllers/             # Controller: rotas REST (/api/v1) e Web/HTMX separadas
+│   ├── templates/               # View: layout base, 7 telas e parciais HTMX (Jinja2)
+│   └── static/                  # CSS moderno (Baseline) e utilitários Top Layer (sem build)
+├── alembic/                     # Migrações versionadas de banco de dados
 ├── original/                    # Protótipo HTML original dos colegas (preservado intacto)
-├── tests/                       # Testes automatizados com pytest + httpx
+├── tests/                       # Testes de integração (SQLite isolado em tmp_path)
 ├── docs/                        # Documentação técnica e pedagógica
 │   ├── arquitetura.md           # Desenho detalhado do desmembramento MVC e diagrama ER
 │   └── adr/                     # Registros de Decisão de Arquitetura (ADRs)
-├── .github/
-│   ├── workflows/ci.yml         # Pipeline automático (ruff + pytest) no GitHub Actions
-│   ├── ISSUE_TEMPLATE/          # Modelo de sugestão/feedback para o grupo de pesquisa
-│   └── PULL_REQUEST_TEMPLATE.md # Checklist de legibilidade e testes para PRs
+├── .github/                     # CI (ruff + pytest) e templates de Issue/PR
 ├── Dockerfile                   # Imagem enxuta python:3.12-slim (usuário não-root)
 ├── docker-compose.yml           # Execução isolada com limites rígidos de CPU/RAM
 ├── pyproject.toml               # Dependências e configuração do pytest e ruff

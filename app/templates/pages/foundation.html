@@ -1,0 +1,310 @@
+{#
+  Etapa 01 · Fundamentação (`GET /projects/{id}/foundation`).
+  Agrupa os três blocos da etapa inicial do protótipo original:
+  1. Escopo e fundamentação (com versionamento/snapshot automático ao alterar aspectos);
+  2. Documentos teóricos (cadastro, edição inline e remoção);
+  3. Pistas teóricas observáveis (com trava contra exclusão se houver evidências).
+#}
+{% extends "base.html" %}
+{% block title %}Fundamentação · {{ active_project.title }}{% endblock %}
+{% block breadcrumb %}{{ active_project.title }}{% endblock %}
+
+{% block content %}
+{% include "partials/project_header.html" %}
+
+<div class="grid lg:grid-cols-3 gap-6 items-start">
+  <div class="lg:col-span-2 space-y-6">
+    {# Bloco 1: Escopo e fundamentação #}
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">1. Escopo e fundamentação</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">A investigação começa pelo referencial e seus aspectos, não pela busca precipitada de resultados.</p>
+        </div>
+        <button type="button" commandfor="dialog-scope" command="show-modal" data-dialog-open="dialog-scope" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Editar escopo
+        </button>
+      </div>
+
+      <div class="h-px bg-slate-100 dark:bg-slate-800 my-4"></div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-emerald-400">O que será cartografado</div>
+          <div class="text-sm font-bold text-slate-900 dark:text-white mt-1 break-words">{{ active_project.target or 'Ainda não definido' }}</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tipo: {{ active_project.kind }}</div>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-emerald-400">Dimensão de análise</div>
+          <div class="text-sm font-bold text-slate-900 dark:text-white mt-1">{{ active_project.dimension }}</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Referencial: {{ active_project.theory_version }}</div>
+        </div>
+      </div>
+
+      <div class="h-px bg-slate-100 dark:bg-slate-800 my-4"></div>
+
+      <div class="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-emerald-400 mb-2">Aspectos da dimensão</div>
+      <div class="divide-y divide-slate-100 dark:divide-slate-800">
+        {% for asp in active_project.aspects %}
+        <div class="flex items-center gap-3 py-2.5">
+          <span class="w-6 h-6 rounded-lg bg-brand-50 dark:bg-emerald-950/60 text-brand-700 dark:text-emerald-300 text-xs font-extrabold flex items-center justify-center">{{ loop.index }}</span>
+          <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ asp }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="h-px bg-slate-100 dark:bg-slate-800 my-4"></div>
+
+      <div class="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-emerald-400 mb-1.5">Notas sobre a fundamentação</div>
+      <p class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed">
+        {{ active_project.theory_notes or 'Ainda não há notas teóricas. Registre aqui a compreensão dos conceitos a partir dos textos consultados.' }}
+      </p>
+    </section>
+
+    {# Bloco 2: Documentos teóricos #}
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">2. Documentos teóricos</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Referências bibliográficas e materiais que fundamentam a dimensão.</p>
+        </div>
+        <button type="button" commandfor="dialog-doc" command="show-modal" data-dialog-open="dialog-doc" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Adicionar referência
+        </button>
+      </div>
+
+      {% if active_project.docs %}
+      <div class="space-y-2.5">
+        {% for doc in active_project.docs %}
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 p-3.5" x-data="{ editing: false }">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <i data-lucide="file-text" class="w-4 h-4 text-brand-600 dark:text-emerald-400 shrink-0 mt-0.5"></i>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 dark:text-white">{{ doc.title }}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ doc.details or 'Sem observações' }}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" @click="editing = !editing" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600" title="Editar" aria-label="Editar referência">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <form method="post" action="/projects/{{ active_project.id }}/docs/{{ doc.id }}/delete" data-confirm="Remover esta referência teórica?">
+                <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="Excluir" aria-label="Excluir referência">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+          <form x-show="editing" x-cloak method="post" action="/projects/{{ active_project.id }}/docs/{{ doc.id }}/edit" class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
+            <input name="title" value="{{ doc.title }}" required class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs" />
+            <textarea name="details" rows="2" class="carto-auto-grow w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs">{{ doc.details }}</textarea>
+            <div class="flex justify-end gap-2">
+              <button type="button" @click="editing = false" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-xs">Cancelar</button>
+              <button type="submit" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white text-xs font-semibold">Salvar</button>
+            </div>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-xs text-slate-500 dark:text-slate-400 text-center py-6 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+        Nenhuma referência registrada ainda. Adicione os textos que fundamentam a dimensão.
+      </p>
+      {% endif %}
+    </section>
+
+    {# Bloco 3: Pistas teóricas observáveis #}
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">3. Pistas teóricas observáveis</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Defina as pistas a partir da teoria antes de procurar evidências no site ou objeto.</p>
+        </div>
+        <button type="button" commandfor="dialog-cue" command="show-modal" data-dialog-open="dialog-cue" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Adicionar pista
+        </button>
+      </div>
+
+      {% if active_project.cues %}
+      <div class="space-y-3">
+        {% for c in active_project.cues %}
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4" x-data="{ editing: false }">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">{{ c.aspect }}</span>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white mt-2">{{ c.title }}</h4>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" @click="editing = !editing" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-brand-600" title="Editar pista" aria-label="Editar pista">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <form method="post" action="/projects/{{ active_project.id }}/cues/{{ c.id }}/delete" data-confirm="Excluir esta pista teórica?">
+                <button type="submit" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-rose-600" title="Excluir pista" aria-label="Excluir pista">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">{{ c.basis or 'Falta registrar justificativa teórica.' }}</p>
+
+          <form x-show="editing" x-cloak method="post" action="/projects/{{ active_project.id }}/cues/{{ c.id }}/edit" class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+            <select name="aspect" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs">
+              {% for asp in active_project.aspects %}
+              <option value="{{ asp }}" {% if asp == c.aspect %}selected{% endif %}>{{ asp }}</option>
+              {% endfor %}
+            </select>
+            <input name="title" value="{{ c.title }}" required class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs" />
+            <textarea name="basis" rows="2" required class="carto-auto-grow w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs">{{ c.basis }}</textarea>
+            <div class="flex justify-end gap-2">
+              <button type="button" @click="editing = false" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-xs">Cancelar</button>
+              <button type="submit" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white text-xs font-semibold">Salvar</button>
+            </div>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-xs text-slate-500 dark:text-slate-400 text-center py-6 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+        Ainda não há pistas derivadas. A partir dos documentos, registre quais indícios concretos poderiam ser observados no site.
+      </p>
+      {% endif %}
+    </section>
+  </div>
+
+  {# Painel lateral de rigor metodológico #}
+  <div class="space-y-5">
+    <div class="rounded-2xl bg-gradient-to-br from-[#102c31] to-[#183f3e] text-white p-5">
+      <div class="flex items-center gap-2 font-bold text-sm">
+        <i data-lucide="lock" class="w-4 h-4 text-[#a3eacb]"></i>
+        Rigor e comparabilidade
+      </div>
+      <p class="text-xs text-[#accac4] mt-2 leading-relaxed">
+        Em estudos comparativos, as pistas e seus significados devem manter os mesmos critérios teóricos entre diferentes sites. Alterar os aspectos quando já existem evidências gera automaticamente um <strong>snapshot</strong> e avança a versão.
+      </p>
+    </div>
+
+    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+      <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Princípio orientador</h3>
+      <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+        O sistema não força correspondências: uma pista prevista pode permanecer sem evidência identificável — e essa ausência também compõe o resultado.
+      </p>
+      <div class="h-px bg-slate-100 dark:bg-slate-800 my-4"></div>
+      <div class="flex items-center justify-between text-xs">
+        <span><strong>{{ active_project.cues | length }}</strong> pista(s) registradas</span>
+        <a href="/projects/{{ active_project.id }}/cartography" class="inline-flex items-center gap-1 font-bold text-brand-700 dark:text-emerald-400 hover:underline">
+          Ir para análise <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Dialog nativo: Editar escopo e fundamentação #}
+<dialog id="dialog-scope" closedby="any" aria-labelledby="dialog-scope-title" class="carto-dialog carto-dialog-lg">
+  <div class="max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm z-10">
+      <h2 id="dialog-scope-title" class="text-base font-bold">Editar escopo e notas</h2>
+      <button type="button" commandfor="dialog-scope" command="close" data-dialog-close aria-label="Fechar janela"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <form method="post" action="/projects/{{ active_project.id }}/scope" class="p-6 space-y-4">
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div>
+          <label for="scope-title" class="block text-xs font-semibold mb-1">Título *</label>
+          <input id="scope-title" name="title" value="{{ active_project.title }}" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label for="scope-kind" class="block text-xs font-semibold mb-1">Tipo</label>
+          <select id="scope-kind" name="kind" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs">
+            {% for k in PROJECT_KINDS %}<option value="{{ k }}" {% if k == active_project.kind %}selected{% endif %}>{{ k }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label for="scope-target" class="block text-xs font-semibold mb-1">Objeto / URL *</label>
+        <input id="scope-target" name="target" value="{{ active_project.target }}" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs" />
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div>
+          <label for="scope-dim" class="block text-xs font-semibold mb-1">Dimensão de análise *</label>
+          <input id="scope-dim" name="dimension" value="{{ active_project.dimension }}" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label for="scope-ver" class="block text-xs font-semibold mb-1">Versão do referencial *</label>
+          <input id="scope-ver" name="theory_version" value="{{ active_project.theory_version }}" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs" />
+        </div>
+      </div>
+      <div>
+        <label for="scope-aspects" class="block text-xs font-semibold mb-1">Aspectos (um por linha) *</label>
+        <textarea id="scope-aspects" name="aspects_text" rows="4" required class="carto-auto-grow w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs">{{ active_project.aspects | join('\n') }}</textarea>
+      </div>
+      <div>
+        <label for="scope-notes" class="block text-xs font-semibold mb-1">Notas teóricas / compreensão da dimensão</label>
+        <textarea id="scope-notes" name="theory_notes" rows="4" class="carto-auto-grow w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs">{{ active_project.theory_notes }}</textarea>
+      </div>
+      <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+        <input type="checkbox" name="bump_version" value="1" />
+        Salvar snapshot e incrementar versão da cartografia agora
+      </label>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" commandfor="dialog-scope" command="close" data-dialog-close class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">Salvar alterações</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+{# Dialog nativo: Adicionar documento teórico #}
+<dialog id="dialog-doc" closedby="any" aria-labelledby="dialog-doc-title" class="carto-dialog">
+  <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+      <h2 id="dialog-doc-title" class="text-base font-bold">Adicionar referência teórica</h2>
+      <button type="button" commandfor="dialog-doc" command="close" data-dialog-close aria-label="Fechar janela"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <form method="post" action="/projects/{{ active_project.id }}/docs" class="p-6 space-y-4">
+      <div>
+        <label for="doc-title" class="block text-xs font-semibold mb-1">Título do documento *</label>
+        <input id="doc-title" name="title" required placeholder="Título da publicação ou material" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs" />
+      </div>
+      <div>
+        <label for="doc-details" class="block text-xs font-semibold mb-1">Autores, ano, origem ou observações</label>
+        <textarea id="doc-details" name="details" rows="3" placeholder="Ex.: Projeto de Pesquisa 2024, seção 3" class="carto-auto-grow w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs"></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" commandfor="dialog-doc" command="close" data-dialog-close class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">Registrar referência</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+{# Dialog nativo: Adicionar pista teórica observável #}
+<dialog id="dialog-cue" closedby="any" aria-labelledby="dialog-cue-title" class="carto-dialog">
+  <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+      <h2 id="dialog-cue-title" class="text-base font-bold">Registrar pista teórica</h2>
+      <button type="button" commandfor="dialog-cue" command="close" data-dialog-close aria-label="Fechar janela"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <form method="post" action="/projects/{{ active_project.id }}/cues" class="p-6 space-y-4">
+      <div>
+        <label for="cue-aspect" class="block text-xs font-semibold mb-1">Aspecto associado *</label>
+        <select id="cue-aspect" name="aspect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs">
+          {% for asp in active_project.aspects %}<option value="{{ asp }}">{{ asp }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="cue-title" class="block text-xs font-semibold mb-1">Nome da pista observável *</label>
+        <input id="cue-title" name="title" required placeholder="Indício concreto que poderia aparecer no site" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs" />
+      </div>
+      <div>
+        <label for="cue-basis" class="block text-xs font-semibold mb-1">Fundamentação nos documentos *</label>
+        <textarea id="cue-basis" name="basis" rows="3" required placeholder="Explique de que conceito e fonte a pista foi derivada" class="carto-auto-grow w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs"></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" commandfor="dialog-cue" command="close" data-dialog-close class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">Registrar pista</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+{% endblock %}

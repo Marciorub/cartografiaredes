@@ -1,0 +1,125 @@
+{#
+  Pesquisa em Rede · Comparar cartografias (`GET /compare`).
+  - Oculta projetos fictícios de demonstração;
+  - Mostra o quadro quantitativo original + a matriz cruzada de presença (Explícitas /
+    Inferidas) e ausência de pistas entre cartografias próprias.
+#}
+{% extends "base.html" %}
+{% block title %}Comparar cartografias · Cartografia Reconectiva{% endblock %}
+{% block breadcrumb %}Comparar cartografias{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <div class="text-[11px] font-extrabold uppercase tracking-widest text-brand-600 dark:text-emerald-400">PESQUISA EM REDE</div>
+  <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">Comparar cartografias</h1>
+  <p class="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-3xl">
+    A comparação só faz sentido quando os critérios teóricos e o recorte de análise são equivalentes. Projetos de demonstração fictícia ficam automaticamente ocultos.
+  </p>
+</div>
+
+{# Quadro quantitativo das cartografias próprias #}
+<section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+  <div class="mb-4 p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60 text-xs text-emerald-900 dark:text-emerald-200 flex items-start gap-2">
+    <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
+    <span>Apenas projetos próprios aparecem aqui. Duas investigações precisam compartilhar a mesma dimensão e versão do referencial para comparação consistente.</span>
+  </div>
+
+  <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+    <table class="w-full text-left border-collapse text-xs">
+      <thead>
+        <tr class="bg-slate-50 dark:bg-slate-800/70 text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <th class="px-4 py-3 font-bold">Cartografia</th>
+          <th class="px-4 py-3 font-bold">Dimensão</th>
+          <th class="px-4 py-3 font-bold">Referencial / versão</th>
+          <th class="px-4 py-3 font-bold">Pistas teóricas</th>
+          <th class="px-4 py-3 font-bold">Evidências</th>
+          <th class="px-4 py-3 font-bold">Problematizações</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+        {% if comparison.projects %}
+          {% for p in comparison.projects %}
+          <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+            <td class="px-4 py-3.5">
+              <a href="/projects/{{ p.id }}/foundation" class="font-bold text-brand-700 dark:text-emerald-400 hover:underline">{{ p.title }}</a>
+              <div class="text-[11px] text-slate-400 truncate max-w-xs">{{ p.target }}</div>
+            </td>
+            <td class="px-4 py-3.5">{{ p.dimension }}</td>
+            <td class="px-4 py-3.5">{{ p.theory_version }} (v{{ p.version }})</td>
+            <td class="px-4 py-3.5 font-bold">{{ p.cues | length }}</td>
+            <td class="px-4 py-3.5 font-bold">{{ p.evidences | length }}</td>
+            <td class="px-4 py-3.5 font-bold">{{ p.problems | length }}</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="6" class="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
+              Nenhum projeto próprio criado ainda. Comece pelo botão “Nova cartografia”.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# Matriz cruzada de presença e ausência de pistas #}
+{% if comparison.projects and comparison.matrix_rows %}
+<section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm mt-6">
+  <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Matriz cruzada de presença e ausência de pistas</h2>
+  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-4">
+    Cruza cada pista teórica (por aspecto e título) entre suas cartografias próprias, distinguindo evidências explícitas (E), inferidas (I) e ausências.
+  </p>
+  <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+    <table class="w-full text-left border-collapse text-xs">
+      <thead>
+        <tr class="bg-slate-50 dark:bg-slate-800/70 text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <th class="px-4 py-3 font-bold">Aspecto</th>
+          <th class="px-4 py-3 font-bold">Pista teórica</th>
+          {% for p in comparison.projects %}
+          <th class="px-4 py-3 font-bold text-center">{{ p.title | short_text(28) }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+        {% for row in comparison.matrix_rows %}
+        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+          <td class="px-4 py-3 text-slate-500 dark:text-slate-400">{{ row.aspect }}</td>
+          <td class="px-4 py-3 font-semibold text-slate-900 dark:text-white">{{ row.title }}</td>
+          {% for p in comparison.projects %}
+          {% set cell = row.cells.get(p.id) %}
+          <td class="px-4 py-3 text-center">
+            {% if not cell %}
+              <span class="text-[11px] text-slate-400">Não prevista</span>
+            {% elif cell.total == 0 %}
+              <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Ausente (0)</span>
+            {% else %}
+              <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
+                {{ cell.total }} ({{ cell.explicit }}E / {{ cell.inferred }}I)
+              </span>
+            {% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="grid md:grid-cols-2 gap-4 mt-6">
+  <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+    <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">O que o sistema não deve fazer</h2>
+    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+      Não mudar o significado de uma pista para fazê-la corresponder a um novo site. Mudanças na teoria exigem explicitação de versão e justificativa.
+    </p>
+  </div>
+  <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+    <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">O que pode ser comparado</h2>
+    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+      Presença e ausência de pistas, categorias, evidências explícitas vs. inferidas e transformações produzidas pelas problematizações.
+    </p>
+  </div>
+</section>
+{% endblock %}

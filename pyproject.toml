@@ -42,4 +42,6 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
-ignore = ["E501"]
+# E501: textos em português nos templates/docstrings podem ultrapassar 100 colunas;
+# B008: Depends()/Form()/File() nos parâmetros de rota é o idioma oficial do FastAPI.
+ignore = ["E501", "B008"]

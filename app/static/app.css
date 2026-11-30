@@ -1,0 +1,216 @@
+/*
+ * Folha de estilos complementar ao Tailwind CSS CDN — Cartografia Reconectiva (Marco 2 · MVC).
+ *
+ * Princípios adotados (Modern Web Guidance / Baseline):
+ * 1. `color-scheme: light dark` sincronizado com o tema claro/escuro para controles nativos;
+ * 2. Barras de rolagem padronizadas (`scrollbar-width` / `scrollbar-color` + alto contraste);
+ * 3. Tipografia balanceada (`text-wrap: balance` em títulos e `pretty` em parágrafos);
+ * 4. Campos de texto com crescimento automático (`field-sizing: content`) e validação
+ *    visual apenas após interação (`:user-invalid`);
+ * 5. Modais nativos na Top Layer (`<dialog>`) e toasts (`popover="manual"`) com
+ *    animações suaves (`@starting-style`) que respeitam `prefers-reduced-motion`.
+ */
+
+:root {
+  color-scheme: light dark;
+  --brand-emerald: #0e816f;
+  --brand-emerald-dark: #34d399;
+  --brand-sidebar: #102b2f;
+  --scrollbar-thumb: rgba(100, 116, 139, 0.32);
+  --scrollbar-track: transparent;
+}
+
+html:not(.dark) {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+  --scrollbar-thumb: rgba(148, 163, 184, 0.36);
+}
+
+/* Transição suave entre páginas (MPA) ao navegar pelas 5 etapas da cartografia */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+[x-cloak] {
+  display: none !important;
+}
+
+/* Legibilidade tipográfica */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Barras de rolagem padronizadas (CSS Scrollbars Level 1 + light-dark + alto contraste) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports (color: light-dark(black, white)) {
+  :root {
+    --scrollbar-thumb: light-dark(rgba(71, 85, 105, 0.32), rgba(148, 163, 184, 0.38));
+  }
+}
+
+@media (prefers-contrast: more) {
+  * {
+    scrollbar-width: auto;
+    scrollbar-color: CanvasText Canvas;
+  }
+}
+
+/* Consistência visual de controles de formulário e auto-crescimento de textareas */
+input,
+select,
+textarea,
+progress {
+  accent-color: var(--brand-emerald);
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea,
+html.dark progress {
+  accent-color: var(--brand-emerald-dark);
+}
+
+@supports (field-sizing: content) {
+  textarea.carto-auto-grow {
+    field-sizing: content;
+    min-height: 4.5rem;
+    max-height: 22rem;
+  }
+}
+
+/* Feedback de erro apenas após o usuário interagir com o campo (:user-invalid) */
+:is(input, textarea, select):user-invalid {
+  border-color: #e11d48 !important;
+  outline-color: #e11d48;
+}
+
+div:has(> :is(input, textarea, select):user-invalid) > label {
+  color: #be123c;
+}
+
+html.dark div:has(> :is(input, textarea, select):user-invalid) > label {
+  color: #fda4af;
+}
+
+/* Indicador discreto de carregamento HTMX */
+.htmx-indicator {
+  opacity: 0;
+  transition: opacity 150ms ease-in;
+}
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+  opacity: 1;
+}
+
+/* Modais nativos na Top Layer (<dialog closedby="any">) */
+dialog.carto-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  max-width: min(92vw, 38rem);
+  width: 100%;
+  margin: auto;
+  overflow: visible;
+  overscroll-behavior: contain;
+}
+
+dialog.carto-dialog.carto-dialog-sm {
+  max-width: min(92vw, 28rem);
+}
+
+dialog.carto-dialog.carto-dialog-lg {
+  max-width: min(92vw, 44rem);
+}
+
+dialog.carto-dialog::backdrop {
+  background: rgba(11, 37, 40, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.carto-dialog {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease,
+      overlay 180ms allow-discrete,
+      display 180ms allow-discrete;
+  }
+
+  dialog.carto-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  dialog.carto-dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity 180ms ease,
+      overlay 180ms allow-discrete,
+      display 180ms allow-discrete;
+  }
+
+  dialog.carto-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.carto-dialog[open] {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+    }
+
+    dialog.carto-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+/* Toast de feedback na Top Layer (popover="manual" — zero layout shift) */
+.carto-toast {
+  position: fixed;
+  inset: auto;
+  top: 4.5rem;
+  right: 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: min(26rem, calc(100vw - 2rem));
+  z-index: 70;
+}
+
+/* Renderização otimizada para listas longas de evidências */
+.carto-feed-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
+}
+
+/* Respeito global a usuários que preferem movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
