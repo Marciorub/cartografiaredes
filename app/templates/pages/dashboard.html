@@ -9,12 +9,12 @@
 
 {% block content %}
 {# Hero principal fiel à proposta visual original #}
-<section class="rounded-3xl bg-gradient-to-br from-[#e5f7f1] via-[#f6fcf9] to-[#d6f7e4] dark:from-emerald-950/60 dark:via-slate-900 dark:to-teal-950/50 border border-[#d5eade] dark:border-emerald-900/60 p-7 sm:p-9 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<section class="rounded-3xl bg-gradient-to-br from-brand-50 via-slate-50 to-brand-100 dark:from-brand-950/60 dark:via-slate-900 dark:to-brand-950/50 border border-brand-200 dark:border-brand-900/60 p-7 sm:p-9 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
   <div class="max-w-2xl">
-    <div class="text-[11px] font-extrabold uppercase tracking-widest text-brand-600 dark:text-emerald-400">
+    <div class="text-[11px] font-extrabold uppercase tracking-widest text-brand-600 dark:text-brand-400">
       PESQUISA · INTERVENÇÃO · COCRIAÇÃO
     </div>
-    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#102d2c] dark:text-white mt-2 leading-tight">
+    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-950 dark:text-white mt-2 leading-tight">
       Cada investigação abre novos caminhos.
     </h1>
     <p class="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
@@ -43,15 +43,15 @@
 
   {# Ilustração conceitual em cartões conectados (fiel ao hero-art original) #}
   <div class="hidden lg:flex items-center gap-3 shrink-0 pr-2" aria-hidden="true">
-    <div class="w-24 h-20 rounded-2xl bg-white/95 dark:bg-slate-900/90 border border-emerald-200 dark:border-emerald-900 shadow-md p-3 -rotate-6">
-      <div class="w-12 h-1 bg-emerald-100 dark:bg-emerald-900 rounded"></div>
-      <div class="w-8 h-1 bg-emerald-100 dark:bg-emerald-900 rounded mt-2"></div>
-      <div class="w-4 h-4 rounded-full bg-[#56bea1] mt-4"></div>
+    <div class="w-24 h-20 rounded-2xl bg-white/95 dark:bg-slate-900/90 border border-brand-200 dark:border-brand-900 shadow-md p-3 -rotate-6">
+      <div class="w-12 h-1 bg-brand-100 dark:bg-brand-900 rounded"></div>
+      <div class="w-8 h-1 bg-brand-100 dark:bg-brand-900 rounded mt-2"></div>
+      <div class="w-4 h-4 rounded-full bg-brand-400 mt-4"></div>
     </div>
-    <div class="w-24 h-20 rounded-2xl bg-white/95 dark:bg-slate-900/90 border border-emerald-200 dark:border-emerald-900 shadow-md p-3 rotate-6 -mt-6">
-      <div class="w-12 h-1 bg-emerald-100 dark:bg-emerald-900 rounded"></div>
-      <div class="w-8 h-1 bg-emerald-100 dark:bg-emerald-900 rounded mt-2"></div>
-      <div class="w-4 h-4 rounded-full bg-[#2b8d77] mt-4 ml-auto"></div>
+    <div class="w-24 h-20 rounded-2xl bg-white/95 dark:bg-slate-900/90 border border-brand-200 dark:border-brand-900 shadow-md p-3 rotate-6 -mt-6">
+      <div class="w-12 h-1 bg-brand-100 dark:bg-brand-900 rounded"></div>
+      <div class="w-8 h-1 bg-brand-100 dark:bg-brand-900 rounded mt-2"></div>
+      <div class="w-4 h-4 rounded-full bg-brand-600 mt-4 ml-auto"></div>
     </div>
   </div>
 </section>
@@ -59,15 +59,15 @@
 {# 3 indicadores quantitativos (contabilizam apenas projetos próprios, sem demonstrações) #}
 <section class="grid sm:grid-cols-3 gap-4 mb-8">
   <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-    <div class="text-3xl font-extrabold text-[#113e38] dark:text-emerald-400">{{ stats.projects }}</div>
+    <div class="text-3xl font-extrabold text-brand-950 dark:text-brand-400">{{ stats.projects }}</div>
     <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cartografias próprias</div>
   </div>
   <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-    <div class="text-3xl font-extrabold text-[#113e38] dark:text-emerald-400">{{ stats.evidences }}</div>
+    <div class="text-3xl font-extrabold text-brand-950 dark:text-brand-400">{{ stats.evidences }}</div>
     <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Evidências registradas</div>
   </div>
   <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-    <div class="text-3xl font-extrabold text-[#113e38] dark:text-emerald-400">{{ stats.problems }}</div>
+    <div class="text-3xl font-extrabold text-brand-950 dark:text-brand-400">{{ stats.problems }}</div>
     <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Problematizações registradas</div>
   </div>
 </section>
@@ -94,7 +94,7 @@
   <div class="grid md:grid-cols-2 gap-4">
     {% for p in projects %}
     <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex gap-4 shadow-sm hover:shadow-md transition">
-      <div class="w-11 h-11 rounded-xl bg-brand-50 dark:bg-emerald-950/60 text-brand-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+      <div class="w-11 h-11 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
         <i data-lucide="{{ 'layers' if p.is_demo else 'folder-open' }}" class="w-5 h-5"></i>
       </div>
       <div class="min-w-0 flex-1">
@@ -103,7 +103,7 @@
           {{ p.target or 'Alvo ainda não informado' }}
         </div>
         <div class="flex flex-wrap items-center gap-2 mt-2.5">
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300' if p.is_demo else 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300' }}">
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300' if p.is_demo else 'bg-brand-100 text-brand-800 dark:bg-brand-900/50 dark:text-brand-300' }}">
             {{ 'Exemplo fictício' if p.is_demo else 'Projeto próprio' }}
           </span>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
@@ -112,7 +112,7 @@
           <span class="text-[11px] text-slate-400">{{ p.updated_at | fmt_date }}</span>
         </div>
         <div class="flex items-center justify-between gap-2 mt-4">
-          <a href="/projects/{{ p.id }}/foundation" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-emerald-950/60 text-brand-700 dark:text-emerald-300 text-xs font-bold hover:bg-brand-100 dark:hover:bg-emerald-900/60 transition">
+          <a href="/projects/{{ p.id }}/foundation" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 text-xs font-bold hover:bg-brand-100 dark:hover:bg-brand-900/60 transition">
             Abrir cartografia <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
           </a>
           <form method="post" action="/projects/{{ p.id }}/delete" data-confirm="Excluir permanentemente '{{ p.title }}' do banco de dados?">
@@ -127,7 +127,7 @@
   </div>
   {% else %}
   <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-8 text-center">
-    <div class="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-emerald-950/60 text-brand-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3">
+    <div class="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-3">
       <i data-lucide="search" class="w-5 h-5"></i>
     </div>
     <h3 class="text-sm font-bold text-slate-900 dark:text-white">Sua primeira cartografia começa aqui</h3>
@@ -149,25 +149,25 @@
 
 {# Rodapé conceitual (fiel ao protótipo original) #}
 <section class="grid md:grid-cols-2 gap-4">
-  <div class="rounded-2xl bg-gradient-to-br from-[#102c31] to-[#183f3e] text-white p-6">
+  <div class="rounded-2xl bg-gradient-to-br from-brand-950 to-brand-900 text-white p-6">
     <div class="flex items-center gap-2 font-bold text-sm">
-      <i data-lucide="share-2" class="w-4 h-4 text-[#a3eacb]"></i>
+      <i data-lucide="share-2" class="w-4 h-4 text-brand-200"></i>
       Base metodológica
     </div>
-    <p class="text-xs text-[#accac4] mt-2 leading-relaxed">
+    <p class="text-xs text-brand-100 mt-2 leading-relaxed">
       O modelo considera fundamentação teórica, derivação de pistas observáveis, evidências explícitas ou inferidas e novas problematizações, conforme o processo de Pesquisa-Intervenção rECOnectivo.
     </p>
   </div>
   <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
     <div class="flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-white">
-      <i data-lucide="database" class="w-4 h-4 text-brand-600 dark:text-emerald-400"></i>
+      <i data-lucide="database" class="w-4 h-4 text-brand-600 dark:text-brand-400"></i>
       Persistência compartilhada (MVC + SQLite WAL)
     </div>
     <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
       Diferente do arquivo HTML local, os projetos agora são gravados em banco de dados no servidor, preservando compatibilidade total de importação/exportação com o JSON v1.
     </p>
     <div class="mt-3 flex flex-wrap gap-3 text-xs font-bold">
-      <a href="/compare" class="text-brand-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1">
+      <a href="/compare" class="text-brand-600 dark:text-brand-400 hover:underline inline-flex items-center gap-1">
         Comparar cartografias <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
       </a>
       <a href="/prototipo-original" target="_blank" rel="noopener noreferrer" class="text-amber-700 dark:text-amber-400 hover:underline">
