@@ -29,7 +29,7 @@
     {% endif %}
   </div>
 
-  <div class="mb-5 p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60 text-xs text-emerald-900 dark:text-emerald-200 flex items-start gap-2.5">
+  <div class="mb-5 p-3.5 rounded-xl bg-brand-50/80 dark:bg-brand-950/30 border border-brand-200/80 dark:border-brand-900/60 text-xs text-brand-900 dark:text-brand-200 flex items-start gap-2.5">
     <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
     <div>
       <strong>Critério de registro:</strong> evidência explícita exige fonte verificável; interpretação deve ser classificada como inferida.
@@ -39,7 +39,7 @@
   {# 3 KPIs de evidências #}
   <div class="grid sm:grid-cols-3 gap-4 mb-6">
     <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-      <div class="text-2xl font-extrabold text-[#113e38] dark:text-emerald-400">{{ active_project.evidences | length }}</div>
+      <div class="text-2xl font-extrabold text-brand-950 dark:text-brand-400">{{ active_project.evidences | length }}</div>
       <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Evidências registradas</div>
     </div>
     <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
@@ -78,8 +78,8 @@
         </div>
 
         <div class="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-xs font-bold">
-          <button type="button" @click="viewMode = 'cards'; $nextTick(() => htmx.trigger('#evidence-filter-form', 'change'))" :class="viewMode === 'cards' ? 'bg-white dark:bg-slate-900 text-brand-700 dark:text-emerald-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'" class="px-3 py-1 rounded-lg transition">Cards</button>
-          <button type="button" @click="viewMode = 'table'; $nextTick(() => htmx.trigger('#evidence-filter-form', 'change'))" :class="viewMode === 'table' ? 'bg-white dark:bg-slate-900 text-brand-700 dark:text-emerald-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'" class="px-3 py-1 rounded-lg transition">Tabela</button>
+          <button type="button" @click="viewMode = 'cards'; $nextTick(() => htmx.trigger('#evidence-filter-form', 'change'))" :class="viewMode === 'cards' ? 'bg-white dark:bg-slate-900 text-brand-700 dark:text-brand-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'" class="px-3 py-1 rounded-lg transition">Cards</button>
+          <button type="button" @click="viewMode = 'table'; $nextTick(() => htmx.trigger('#evidence-filter-form', 'change'))" :class="viewMode === 'table' ? 'bg-white dark:bg-slate-900 text-brand-700 dark:text-brand-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'" class="px-3 py-1 rounded-lg transition">Tabela</button>
         </div>
       </form>
 
@@ -113,7 +113,7 @@
         <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
           Cada evidência deve mostrar: pista, aspecto, observação, evidência textual ou descrição, localização, classificação e justificativa.
         </p>
-        <a href="/projects/{{ active_project.id }}/problems" class="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-emerald-950/60 text-brand-700 dark:text-emerald-300 text-xs font-bold hover:bg-brand-100 transition">
+        <a href="/projects/{{ active_project.id }}/problems" class="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 text-xs font-bold hover:bg-brand-100 transition">
           Problematizar resultados <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
         </a>
       </div>

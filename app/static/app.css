@@ -13,9 +13,6 @@
 
 :root {
   color-scheme: light dark;
-  --brand-emerald: #0e816f;
-  --brand-emerald-dark: #34d399;
-  --brand-sidebar: #102b2f;
   --scrollbar-thumb: rgba(100, 116, 139, 0.32);
   --scrollbar-track: transparent;
 }
@@ -70,21 +67,7 @@ p {
   }
 }
 
-/* Consistência visual de controles de formulário e auto-crescimento de textareas */
-input,
-select,
-textarea,
-progress {
-  accent-color: var(--brand-emerald);
-}
-
-html.dark input,
-html.dark select,
-html.dark textarea,
-html.dark progress {
-  accent-color: var(--brand-emerald-dark);
-}
-
+/* Campos de texto crescem com as anotações; os controles herdam o azul do template base. */
 @supports (field-sizing: content) {
   textarea.carto-auto-grow {
     field-sizing: content;
@@ -139,7 +122,7 @@ dialog.carto-dialog.carto-dialog-lg {
 }
 
 dialog.carto-dialog::backdrop {
-  background: rgba(11, 37, 40, 0.62);
+  background: rgb(15 23 42 / 0.62);
   backdrop-filter: blur(4px);
 }
 

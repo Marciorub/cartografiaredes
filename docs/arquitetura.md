@@ -40,6 +40,8 @@ flowchart TB
 3. **Repository (`app/repositories/`)**: executa exclusivamente consultas e gravações no banco de dados via SQLAlchemy assíncrono, facilitando a troca futura de SQLite para PostgreSQL 16 sem mexer nas regras de negócio.
 4. **View (`app/templates/` e `app/static/`)**: separa estrutura (HTML/Jinja2), aparência (CSS/Tailwind CDN) e micro-interações (HTMX/Alpine.js), eliminando código misturado em um único arquivo gigante.
 
+A escala de azuis da interface fica na configuração `brand` em `app/templates/base.html`. Ela serve à navegação, aos botões e aos destaques nos temas claro e escuro. Os avisos e as classificações do método mantêm suas cores de identificação e seus rótulos.
+
 ---
 
 ## 2. Modelo de Dados Relacional (Fiel ao Protótipo v1)
