@@ -116,6 +116,7 @@ pytest -v
 
 ## Documentação Complementar
 
+- [Guia do Grupo: Desenvolvendo com Codex e GitHub](docs/guia_codex_e_github.md)
 - [Arquitetura MVC e Modelo de Dados](docs/arquitetura.md)
 - [ADR-001: Stack Zero-Build com FastAPI, Jinja2, HTMX e Alpine.js](docs/adr/ADR-001-stack-zero-build.md)
 - [ADR-002: SQLite em Modo WAL com Portabilidade para PostgreSQL 16](docs/adr/ADR-002-sqlite-wal-e-portabilidade-postgresql.md)
